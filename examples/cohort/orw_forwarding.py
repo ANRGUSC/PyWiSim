@@ -1,7 +1,7 @@
 """ORW-style forwarding with fixed ranks and explicit duty-cycle events.
 
 Ghadimi et al., Opportunistic Routing in Low Duty-Cycle Wireless Sensor
-Networks, Sections 3.5 and 3.6 (https://doi.org/10.1145/2746284).
+Networks, Sections 3.5 and 3.6 (https://doi.org/10.1145/2533686).
 An awake receiver with a strictly smaller rank may reserve a queue slot;
 it sends when that slot's contention timer is served. A received copy
 from a better-ranked relay cancels the reservation. This demo injects
