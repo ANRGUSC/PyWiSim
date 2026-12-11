@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "protocol": "ctp-collection",
+  "cases": [
+    {
+      "name": "stale advertisements can install a two-node cycle; data-path repair restores collection",
+      "nodes": {"A": {"adv_ttl_ms": 10}, "B": {"adv_ttl_ms": 10}, "D": {"adv_ttl_ms": 10}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 0]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "D", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 68, 1, 0, 0, 0, 0]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "D", "frame": [225, 68, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 0, 0, 2, 65, 1, 0, 0, 0, 1, 68, 1, 0, 0, 0, 1]}]},
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 2, 65, 1, 0, 0, 0, 1, 68, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 0, "node": "D", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 2, 65, 1, 0, 0, 0, 1, 68, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 1, 0, 1, 66, 1, 0, 0, 0, 1]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 1, 0, 1, 66, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 0, "node": "D", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 68, 1, 0, 1, 0, 1, 66, 1, 0, 0, 0, 1]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "D", "frame": [225, 68, 1, 0, 1, 0, 1, 66, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 0, "node": "D", "kind": "advertise", "expect": [{"kind": "broadcast", "frame": [226, 68, 1, 0, 0, 0, 0, 0]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "D", "frame": [226, 68, 1, 0, 0, 0, 0, 0], "expect": [{"kind": "route", "parent": "D", "cost": 100}]},
+        {"at": 3, "node": "B", "kind": "advertise", "expect": [{"kind": "broadcast", "frame": [226, 66, 1, 0, 0, 0, 100, 0]}]},
+        {"at": 3, "node": "A", "kind": "receive", "from": "B", "frame": [226, 66, 1, 0, 0, 0, 100, 0], "expect": [{"kind": "route", "parent": "B", "cost": 200}]},
+        {"at": 5, "node": "A", "kind": "advertise", "expect": [{"kind": "broadcast", "frame": [226, 65, 1, 0, 0, 0, 200, 0]}]},
+        {"at": 5, "node": "B", "kind": "receive", "from": "A", "frame": [226, 65, 1, 0, 0, 0, 200, 0], "expect": []},
+        {"at": 10, "node": "B", "kind": "tick", "expect": [{"kind": "route", "parent": "A", "cost": 300}]},
+        {"at": 10, "node": "A", "kind": "inject", "value": 41, "expect": [{"kind": "send", "to": "B", "frame": [227, 65, 1, 0, 0, 0, 66, 65, 1, 0, 0, 0, 41, 0, 1, 200, 0]}]},
+        {"at": 10, "node": "B", "kind": "receive", "from": "A", "frame": [227, 65, 1, 0, 0, 0, 66, 65, 1, 0, 0, 0, 41, 0, 1, 200, 0], "expect": [{"kind": "drop", "item": ["A", 1, 0], "reason": "inconsistent-gradient"}, {"kind": "route", "parent": null, "cost": null}, {"kind": "broadcast", "frame": [226, 66, 1, 0, 1, 0, 255, 255]}]},
+        {"at": 10, "node": "A", "kind": "receive", "from": "B", "frame": [226, 66, 1, 0, 1, 0, 255, 255], "expect": [{"kind": "route", "parent": null, "cost": null}]},
+        {"at": 10, "node": "B", "kind": "receive", "from": "A", "frame": [226, 65, 1, 0, 0, 0, 200, 0], "expect": []},
+        {"at": 11, "node": "D", "kind": "advertise", "expect": [{"kind": "broadcast", "frame": [226, 68, 1, 0, 1, 0, 0, 0]}]},
+        {"at": 11, "node": "B", "kind": "receive", "from": "D", "frame": [226, 68, 1, 0, 1, 0, 0, 0], "expect": [{"kind": "route", "parent": "D", "cost": 100}]},
+        {"at": 11, "node": "B", "kind": "advertise", "expect": [{"kind": "broadcast", "frame": [226, 66, 1, 0, 2, 0, 100, 0]}]},
+        {"at": 11, "node": "A", "kind": "receive", "from": "B", "frame": [226, 66, 1, 0, 2, 0, 100, 0], "expect": [{"kind": "route", "parent": "B", "cost": 200}]},
+        {"at": 11, "node": "A", "kind": "inject", "value": 42, "expect": [{"kind": "send", "to": "B", "frame": [227, 65, 1, 0, 1, 0, 66, 65, 1, 0, 1, 0, 42, 0, 1, 200, 0]}]},
+        {"at": 11, "node": "B", "kind": "receive", "from": "A", "frame": [227, 65, 1, 0, 1, 0, 66, 65, 1, 0, 1, 0, 42, 0, 1, 200, 0], "expect": [{"kind": "send", "to": "D", "frame": [227, 66, 1, 0, 0, 0, 68, 65, 1, 0, 1, 0, 42, 0, 2, 100, 0]}]},
+        {"at": 11, "node": "B", "kind": "receive", "from": "A", "frame": [227, 65, 1, 0, 1, 0, 66, 65, 1, 0, 1, 0, 42, 0, 1, 200, 0], "expect": []},
+        {"at": 11, "node": "D", "kind": "receive", "from": "B", "frame": [227, 66, 1, 0, 0, 0, 68, 65, 1, 0, 1, 0, 42, 0, 2, 100, 0], "expect": [{"kind": "deliver", "item": ["A", 1, 1], "value": 42}]}
+      ],
+      "final": {"A": {"parent": "B", "cost": 200, "injected": 2, "sent": 2, "delivered": 0, "dropped": 0, "duplicates": 0}, "B": {"parent": "D", "cost": 100, "injected": 0, "sent": 1, "delivered": 0, "dropped": 1, "duplicates": 1}, "D": {"parent": null, "cost": 0, "injected": 0, "sent": 0, "delivered": 1, "dropped": 0, "duplicates": 0}}
+    },
+    {
+      "name": "unknown link prevents route installation and drops an unrouteable injection",
+      "nodes": {"A": {}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "receive", "from": "D", "frame": [226, 68, 1, 0, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "A", "kind": "inject", "value": 99, "expect": [{"kind": "drop", "item": ["A", 1, 0], "reason": "no-route"}]}
+      ],
+      "final": {"A": {"parent": null, "cost": null, "injected": 1, "sent": 0, "delivered": 0, "dropped": 1, "duplicates": 0}}
+    },
+    {
+      "name": "149 hundredths keeps the incumbent and 150 crosses hysteresis",
+      "nodes": {"A": {}, "B": {}, "C": {}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 0]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "C", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 1]}]},
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 0, "node": "C", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 67, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 1]}]},
+        {"at": 0, "node": "A", "kind": "receive", "from": "C", "frame": [225, 67, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 1, "node": "A", "kind": "receive", "from": "B", "frame": [226, 66, 1, 0, 0, 0, 250, 0], "expect": [{"kind": "route", "parent": "B", "cost": 350}]},
+        {"at": 2, "node": "A", "kind": "receive", "from": "C", "frame": [226, 67, 1, 0, 0, 0, 101, 0], "expect": []},
+        {"at": 3, "node": "A", "kind": "receive", "from": "C", "frame": [226, 67, 1, 0, 1, 0, 100, 0], "expect": [{"kind": "route", "parent": "C", "cost": 200}]}
+      ],
+      "final": {"A": {"parent": "C", "cost": 200, "injected": 0, "sent": 0, "delivered": 0, "dropped": 0, "duplicates": 0}}
+    }
+  ]
+}

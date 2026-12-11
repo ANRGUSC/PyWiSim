@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "protocol": "beacon-etx",
+  "cases": [
+    {
+      "name": "18/20 forward and 10/20 reverse are distinct, while the product is reciprocal",
+      "nodes": {"A": {}, "B": {}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 0]}]},
+        {"at": 0, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 1, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 1, 0, 0]}]},
+        {"at": 1, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 1, 0, 0], "expect": []},
+        {"at": 2, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 2, 0, 0]}]},
+        {"at": 2, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 2, 0, 0], "expect": []},
+        {"at": 3, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 3, 0, 0]}]},
+        {"at": 4, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 4, 0, 0]}]},
+        {"at": 4, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 4, 0, 0], "expect": []},
+        {"at": 5, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 5, 0, 0]}]},
+        {"at": 5, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 5, 0, 0], "expect": []},
+        {"at": 6, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 6, 0, 0]}]},
+        {"at": 6, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 6, 0, 0], "expect": []},
+        {"at": 7, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 7, 0, 0]}]},
+        {"at": 7, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 7, 0, 0], "expect": []},
+        {"at": 8, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 8, 0, 0]}]},
+        {"at": 8, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 8, 0, 0], "expect": []},
+        {"at": 9, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 9, 0, 0]}]},
+        {"at": 9, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 9, 0, 0], "expect": []},
+        {"at": 10, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 10, 0, 0]}]},
+        {"at": 10, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 10, 0, 0], "expect": []},
+        {"at": 11, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 11, 0, 0]}]},
+        {"at": 11, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 11, 0, 0], "expect": []},
+        {"at": 12, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 12, 0, 0]}]},
+        {"at": 12, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 12, 0, 0], "expect": []},
+        {"at": 13, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 13, 0, 0]}]},
+        {"at": 13, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 13, 0, 0], "expect": []},
+        {"at": 14, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 14, 0, 0]}]},
+        {"at": 14, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 14, 0, 0], "expect": []},
+        {"at": 15, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 15, 0, 0]}]},
+        {"at": 16, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 16, 0, 0]}]},
+        {"at": 16, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 16, 0, 0], "expect": []},
+        {"at": 17, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 17, 0, 0]}]},
+        {"at": 17, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 17, 0, 0], "expect": []},
+        {"at": 18, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 18, 0, 0]}]},
+        {"at": 18, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 18, 0, 0], "expect": []},
+        {"at": 19, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 19, 0, 0]}]},
+        {"at": 19, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 19, 0, 0], "expect": []},
+        {"at": 20, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 21, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 1, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 21, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 1, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 22, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 2, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 23, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 3, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 23, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 3, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 24, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 4, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 25, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 5, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 25, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 5, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 26, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 6, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 27, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 7, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 27, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 7, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 28, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 8, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 29, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 9, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 29, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 9, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 30, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 10, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 31, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 11, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 31, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 11, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 32, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 12, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 33, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 13, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 33, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 13, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 34, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 14, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 35, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 15, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 35, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 15, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 36, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 16, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 37, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 17, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 37, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 17, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 38, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 18, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 39, "node": "B", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 66, 1, 0, 19, 0, 1, 65, 1, 0, 19, 0, 18]}]},
+        {"at": 39, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 19, 0, 1, 65, 1, 0, 19, 0, 18], "expect": []},
+        {"at": 40, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 20, 0, 1, 66, 1, 0, 19, 0, 10]}]},
+        {"at": 40, "node": "B", "kind": "receive", "from": "A", "frame": [225, 65, 1, 0, 20, 0, 1, 66, 1, 0, 19, 0, 10], "expect": []}
+      ],
+      "final": {"A": {"sequence": 20, "peers": {"B": {"epoch": 1, "end": 19, "incoming": [10, 20], "outgoing": [18, 20], "incoming_cost": 200, "outgoing_cost": 112, "ack_cost": 223}}}, "B": {"sequence": 19, "peers": {"A": {"epoch": 1, "end": 20, "incoming": [18, 20], "outgoing": [10, 20], "incoming_cost": 112, "outgoing_cost": 200, "ack_cost": 223}}}}
+    },
+    {
+      "name": "reported zero success differs from unknown",
+      "nodes": {"A": {"ttl_ms": 5}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 0]}]},
+        {"at": 1, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 0], "expect": []}
+      ],
+      "final": {"A": {"sequence": 0, "peers": {"B": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": [0, 1], "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}}}}
+    },
+    {
+      "name": "duplicates do not refresh feedback and wrong boot reports are ignored",
+      "nodes": {"A": {"ttl_ms": 5}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 0]}]},
+        {"at": 1, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 2, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 1, 65, 1, 0, 0, 0, 1], "expect": []},
+        {"at": 3, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 1, 0, 1, 65, 2, 0, 0, 0, 1], "expect": []},
+        {"at": 6, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 2, 0, 1, 65, 1, 0, 0, 0, 0], "expect": []}
+      ],
+      "final": {"A": {"sequence": 0, "peers": {"B": {"epoch": 1, "end": 2, "incoming": [3, 3], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}}}}
+    },
+    {
+      "name": "silence ages out the neighbor and old traffic cannot revive it",
+      "nodes": {"A": {"ttl_ms": 5}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 13, 0, 0], "expect": []},
+        {"at": 5, "node": "A", "kind": "tick", "expect": []},
+        {"at": 6, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 12, 0, 0], "expect": []},
+        {"at": 7, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 13, 0, 0], "expect": []}
+      ],
+      "final": {"A": {"sequence": -1, "peers": {}}}
+    },
+    {
+      "name": "duplicate, reorder, previous epoch, spoof, and overlarge count",
+      "nodes": {"A": {}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 12, 0, 0], "expect": []},
+        {"at": 1, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 2, 0, 20, 0, 0], "expect": []},
+        {"at": 2, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 99, 0, 0], "expect": []},
+        {"at": 3, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 2, 0, 19, 0, 0], "expect": []},
+        {"at": 4, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 2, 0, 19, 0, 0], "expect": []},
+        {"at": 5, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 2, 0, 0, 0, 0], "expect": []},
+        {"at": 6, "node": "A", "kind": "receive", "from": "B", "frame": [225, 67, 2, 0, 21, 0, 0], "expect": []},
+        {"at": 7, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 2, 0, 21, 0, 1, 65, 1, 0, 0, 0, 2], "expect": []}
+      ],
+      "final": {"A": {"sequence": -1, "peers": {"B": {"epoch": 2, "end": 20, "incoming": [2, 20], "outgoing": null, "incoming_cost": 1000, "outgoing_cost": null, "ack_cost": null}}}}
+    },
+    {
+      "name": "two entries per probe cover five stable neighbors",
+      "nodes": {"A": {}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "A", "kind": "receive", "from": "C", "frame": [225, 67, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "A", "kind": "receive", "from": "D", "frame": [225, 68, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "A", "kind": "receive", "from": "E", "frame": [225, 69, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 0, "node": "A", "kind": "receive", "from": "F", "frame": [225, 70, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 1, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 0, 0, 2, 66, 1, 0, 0, 0, 1, 67, 1, 0, 0, 0, 1]}]},
+        {"at": 2, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 1, 0, 2, 68, 1, 0, 0, 0, 1, 69, 1, 0, 0, 0, 1]}]},
+        {"at": 3, "node": "A", "kind": "probe", "expect": [{"kind": "broadcast", "frame": [225, 65, 1, 0, 2, 0, 2, 70, 1, 0, 0, 0, 1, 66, 1, 0, 0, 0, 1]}]}
+      ],
+      "final": {"A": {"sequence": 2, "peers": {"B": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}, "C": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}, "D": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}, "E": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}, "F": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}}}}
+    },
+    {
+      "name": "capacity evicts oldest and an evicted sequence cannot be replayed",
+      "nodes": {"A": {"capacity": 2}},
+      "events": [
+        {"at": 0, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 1, "node": "A", "kind": "receive", "from": "C", "frame": [225, 67, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 2, "node": "A", "kind": "receive", "from": "D", "frame": [225, 68, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 3, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 0, 0, 0], "expect": []},
+        {"at": 4, "node": "A", "kind": "receive", "from": "B", "frame": [225, 66, 1, 0, 1, 0, 0], "expect": []}
+      ],
+      "final": {"A": {"sequence": -1, "peers": {"B": {"epoch": 1, "end": 1, "incoming": [1, 2], "outgoing": null, "incoming_cost": 200, "outgoing_cost": null, "ack_cost": null}, "D": {"epoch": 1, "end": 0, "incoming": [1, 1], "outgoing": null, "incoming_cost": 100, "outgoing_cost": null, "ack_cost": null}}}}
+    }
+  ]
+}

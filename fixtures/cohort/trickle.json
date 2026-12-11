@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "protocol": "trickle",
+  "cases": [
+    {
+      "name": "listen-only half, suppression at equality and stale generation after reset",
+      "nodes": {"A":{"imin":8,"imax":16,"k":2}},
+      "events": [
+        {"at":0,"node":"A","kind":"start","draw":0,"expect":[{"kind":"timer","at":4,"event":{"kind":"timer","timer":"tx","generation":1}},{"kind":"timer","at":8,"event":{"kind":"timer","timer":"interval","generation":1}}]},
+        {"at":3,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[]},
+        {"at":3,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":0},"expect":[]},
+        {"at":4,"node":"A","kind":"receive","from":"C","frame":{"type":"advertisement","version":0},"expect":[]},
+        {"at":4,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[]},
+        {"at":4,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[]},
+        {"at":8,"node":"A","kind":"timer","timer":"interval","generation":1,"draw":0,"expect":[{"kind":"timer","at":16,"event":{"kind":"timer","timer":"tx","generation":2}},{"kind":"timer","at":24,"event":{"kind":"timer","timer":"interval","generation":2}}]},
+        {"at":9,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":1},"draw":0,"expect":[{"kind":"timer","at":13,"event":{"kind":"timer","timer":"tx","generation":3}},{"kind":"timer","at":17,"event":{"kind":"timer","timer":"interval","generation":3}}]},
+        {"at":10,"node":"A","kind":"receive","from":"C","frame":{"type":"advertisement","version":2},"expect":[]},
+        {"at":13,"node":"A","kind":"timer","timer":"tx","generation":3,"expect":[{"kind":"broadcast","frame":{"type":"advertisement","version":2}}]},
+        {"at":13,"node":"A","kind":"timer","timer":"tx","generation":3,"expect":[]},
+        {"at":16,"node":"A","kind":"timer","timer":"tx","generation":2,"expect":[]},
+        {"at":17,"node":"A","kind":"timer","timer":"interval","generation":3,"draw":1,"expect":[{"kind":"timer","at":26,"event":{"kind":"timer","timer":"tx","generation":4}},{"kind":"timer","at":33,"event":{"kind":"timer","timer":"interval","generation":4}}]},
+        {"at":24,"node":"A","kind":"timer","timer":"interval","generation":2,"draw":0,"expect":[]}
+      ],
+      "final": {"A":{"version":2,"generation":4,"interval":16,"consistency":0,"decided":false,"announcements":1}}
+    },
+    {
+      "name": "infinite redundancy, odd interval and doubling cap",
+      "nodes": {"A":{"imin":5,"imax":9,"k":0}},
+      "events": [
+        {"at":0,"node":"A","kind":"start","interval":5,"draw":1,"expect":[{"kind":"timer","at":4,"event":{"kind":"timer","timer":"tx","generation":1}},{"kind":"timer","at":5,"event":{"kind":"timer","timer":"interval","generation":1}}]},
+        {"at":1,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":0},"expect":[]},
+        {"at":3,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[]},
+        {"at":4,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[{"kind":"broadcast","frame":{"type":"advertisement","version":0}}]},
+        {"at":5,"node":"A","kind":"timer","timer":"interval","generation":1,"draw":3,"expect":[{"kind":"timer","at":13,"event":{"kind":"timer","timer":"tx","generation":2}},{"kind":"timer","at":14,"event":{"kind":"timer","timer":"interval","generation":2}}]},
+        {"at":12,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":0},"expect":[]},
+        {"at":13,"node":"A","kind":"timer","timer":"tx","generation":2,"expect":[{"kind":"broadcast","frame":{"type":"advertisement","version":0}}]},
+        {"at":14,"node":"A","kind":"timer","timer":"interval","generation":2,"draw":0,"expect":[{"kind":"timer","at":19,"event":{"kind":"timer","timer":"tx","generation":3}},{"kind":"timer","at":23,"event":{"kind":"timer","timer":"interval","generation":3}}]}
+      ],
+      "final": {"A":{"version":0,"generation":3,"interval":9,"consistency":0,"decided":false,"announcements":2}}
+    },
+    {
+      "name": "inconsistency at minimum preserves suppression counter",
+      "nodes": {"A":{"imin":6,"imax":12,"k":1}},
+      "events": [
+        {"at":0,"node":"A","kind":"start","draw":1,"expect":[{"kind":"timer","at":4,"event":{"kind":"timer","timer":"tx","generation":1}},{"kind":"timer","at":6,"event":{"kind":"timer","timer":"interval","generation":1}}]},
+        {"at":1,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":0},"expect":[]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":{"type":"advertisement","version":1},"expect":[]},
+        {"at":4,"node":"A","kind":"timer","timer":"tx","generation":1,"expect":[]}
+      ],
+      "final": {"A":{"version":1,"generation":1,"interval":6,"consistency":1,"decided":true,"announcements":0}}
+    }
+  ]
+}

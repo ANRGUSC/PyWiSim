@@ -46,6 +46,24 @@ python examples/flooding.py
 
 No dependencies beyond the Python standard library.
 
+## Deterministic protocol cohort
+
+Run the versioned conformance fixtures from the checkout root.
+
+```sh
+python -B -m examples.cohort.replay
+python -B -m examples.cohort.replay beacon-etx bcp-collection
+```
+
+The 15 examples cover CoAP-style confirmable exchange, Trickle, TAG-style
+aggregation, G-counter anti-entropy, Binary Spray-and-Wait, Deluge-style
+paged dissemination, CTP-style collection, Chandy–Lamport snapshots,
+Dijkstra's stabilizing ring, Push-Sum, FTSP-style synchronization,
+6P-style schedule negotiation, ORW-style forwarding, bidirectional
+beacon ETX, and a Backpressure Collection variant. Each example specifies
+its transport and state assumptions. The [fixture format](docs/cohort/fixtures.md)
+describes how to replay and compare its observable actions.
+
 ## How to Build Your Protocol
 
 1. **Subclass `Node`** and override `on_receive(msg, sender)`

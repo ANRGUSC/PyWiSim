@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "protocol": "spray-and-wait",
+  "cases": [
+    {
+      "name": "Lost grant ACK, exact replay and a later third-node contact",
+      "nodes": {"A":{"source":"A","destination":"E","message":77,"budget":7,"value":125},"B":{"source":"A","destination":"E","message":77,"budget":7},"C":{"source":"A","destination":"E","message":77,"budget":7},"D":{"source":"A","destination":"E","message":77,"budget":7},"E":{"source":"A","destination":"E","message":77,"budget":7}},
+      "events": [
+        {"at":0,"node":"A","kind":"contact","peer":"B","peer_has_copy":false,"expect":[{"kind":"send","to":"B","frame":{"type":"grant","message":77,"count":3,"value":125}}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":{"type":"grant","message":77,"count":3,"value":125},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","message":77,"transfer":"grant"}}]},
+        {"at":2,"node":"A","kind":"contact","peer":"B","peer_has_copy":false,"expect":[{"kind":"send","to":"B","frame":{"type":"grant","message":77,"count":3,"value":125}}]},
+        {"at":3,"node":"B","kind":"receive","from":"A","frame":{"type":"grant","message":77,"count":3,"value":125},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","message":77,"transfer":"grant"}}]},
+        {"at":4,"node":"A","kind":"contact","peer":"C","peer_has_copy":false,"expect":[{"kind":"send","to":"C","frame":{"type":"grant","message":77,"count":2,"value":125}}]},
+        {"at":5,"node":"C","kind":"receive","from":"A","frame":{"type":"grant","message":77,"count":2,"value":125},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","message":77,"transfer":"grant"}}]},
+        {"at":6,"node":"A","kind":"receive","from":"C","frame":{"type":"ack","message":77,"transfer":"grant"},"expect":[]},
+        {"at":6,"node":"C","kind":"contact","peer":"B","peer_has_copy":true,"expect":[]},
+        {"at":7,"node":"B","kind":"contact","peer":"D","peer_has_copy":false,"expect":[{"kind":"send","to":"D","frame":{"type":"grant","message":77,"count":1,"value":125}}]},
+        {"at":8,"node":"D","kind":"receive","from":"B","frame":{"type":"grant","message":77,"count":1,"value":125},"expect":[{"kind":"send","to":"B","frame":{"type":"ack","message":77,"transfer":"grant"}}]},
+        {"at":9,"node":"D","kind":"contact","peer":"C","peer_has_copy":false,"expect":[]},
+        {"at":10,"node":"D","kind":"contact","peer":"E","peer_has_copy":false,"expect":[{"kind":"send","to":"E","frame":{"type":"deliver","message":77,"count":1,"value":125}}]},
+        {"at":11,"node":"E","kind":"receive","from":"D","frame":{"type":"deliver","message":77,"count":1,"value":125},"expect":[{"kind":"delivered","value":125},{"kind":"send","to":"D","frame":{"type":"ack","message":77,"transfer":"deliver"}}]},
+        {"at":12,"node":"E","kind":"receive","from":"D","frame":{"type":"deliver","message":77,"count":1,"value":125},"expect":[{"kind":"send","to":"D","frame":{"type":"ack","message":77,"transfer":"deliver"}}]},
+        {"at":13,"node":"D","kind":"receive","from":"E","frame":{"type":"ack","message":77,"transfer":"deliver"},"expect":[]}
+      ],
+      "final": {"A":{"held":2,"delivered":false,"pending":{"B":3},"accepted":{}},"B":{"held":2,"delivered":false,"pending":{"D":1},"accepted":{"A":3}},"C":{"held":2,"delivered":false,"pending":{},"accepted":{"A":2}},"D":{"held":0,"delivered":false,"pending":{},"accepted":{"B":1}},"E":{"held":0,"delivered":true,"pending":{},"accepted":{"D":1}}}
+    },
+    {
+      "name": "No ACK releases a lost grant, and wait mode only sends to destination",
+      "nodes": {"A":{"source":"A","destination":"E","message":77,"budget":3,"value":125},"B":{"source":"A","destination":"E","message":77,"budget":3},"C":{"source":"A","destination":"E","message":77,"budget":3},"E":{"source":"A","destination":"E","message":77,"budget":3}},
+      "events": [
+        {"at":0,"node":"A","kind":"contact","peer":"B","peer_has_copy":false,"expect":[{"kind":"send","to":"B","frame":{"type":"grant","message":77,"count":1,"value":125}}]},
+        {"at":1,"node":"A","kind":"contact","peer":"C","peer_has_copy":false,"expect":[{"kind":"send","to":"C","frame":{"type":"grant","message":77,"count":1,"value":125}}]},
+        {"at":2,"node":"C","kind":"receive","from":"A","frame":{"type":"grant","message":77,"count":1,"value":125},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","message":77,"transfer":"grant"}}]},
+        {"at":3,"node":"A","kind":"receive","from":"C","frame":{"type":"ack","message":77,"transfer":"grant"},"expect":[]},
+        {"at":4,"node":"A","kind":"contact","peer":"B","peer_has_copy":false,"expect":[{"kind":"send","to":"B","frame":{"type":"grant","message":77,"count":1,"value":125}}]},
+        {"at":5,"node":"C","kind":"contact","peer":"B","peer_has_copy":false,"expect":[]},
+        {"at":6,"node":"C","kind":"contact","peer":"E","peer_has_copy":false,"expect":[{"kind":"send","to":"E","frame":{"type":"deliver","message":77,"count":1,"value":125}}]},
+        {"at":7,"node":"E","kind":"receive","from":"C","frame":{"type":"deliver","message":77,"count":1,"value":125},"expect":[{"kind":"delivered","value":125},{"kind":"send","to":"C","frame":{"type":"ack","message":77,"transfer":"deliver"}}]},
+        {"at":8,"node":"C","kind":"receive","from":"E","frame":{"type":"ack","message":77,"transfer":"deliver"},"expect":[]}
+      ],
+      "final": {"A":{"held":1,"delivered":false,"pending":{"B":1},"accepted":{}},"B":{"held":0,"delivered":false,"pending":{},"accepted":{}},"C":{"held":0,"delivered":false,"pending":{},"accepted":{"A":1}},"E":{"held":0,"delivered":true,"pending":{},"accepted":{"C":1}}}
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1, "protocol": "sixp-schedule", "cases": [
+    {
+      "name": "complementary cells, second slot, duplicate frames ignored",
+      "nodes": {"A":{"role":"tx","peer":"B"},"B":{"role":"rx","peer":"A","candidates":[[8,1],[3,2]]}},
+      "events": [
+        {"at":0,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,0,0,0,0]},{"kind":"timer","at":10,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[216,0,0,0,0],"expect":[{"kind":"send","to":"A","frame":[217,0,0,3,2]},{"kind":"timer","at":11,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":[217,0,0,3,2],"expect":[{"kind":"send","to":"B","frame":[218,0,0,3,2]},{"kind":"installed","direction":"tx","cell":[3,2]}]},
+        {"at":3,"node":"B","kind":"receive","from":"A","frame":[218,0,0,3,2],"expect":[{"kind":"installed","direction":"rx","cell":[3,2]}]},
+        {"at":3,"node":"B","kind":"receive","from":"A","frame":[218,0,0,3,2],"expect":[]},
+        {"at":4,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,0,1,0,0]},{"kind":"timer","at":14,"event":{"kind":"timer","generation":0,"sequence":1}}]},
+        {"at":5,"node":"B","kind":"receive","from":"A","frame":[216,0,1,0,0],"expect":[{"kind":"send","to":"A","frame":[217,0,1,8,1]},{"kind":"timer","at":15,"event":{"kind":"timer","generation":0,"sequence":1}}]},
+        {"at":6,"node":"A","kind":"receive","from":"B","frame":[217,0,1,8,1],"expect":[{"kind":"send","to":"B","frame":[218,0,1,8,1]},{"kind":"installed","direction":"tx","cell":[8,1]}]},
+        {"at":7,"node":"B","kind":"receive","from":"A","frame":[218,0,1,8,1],"expect":[{"kind":"installed","direction":"rx","cell":[8,1]}]},
+        {"at":10,"node":"A","kind":"timer","generation":0,"sequence":0,"expect":[]},
+        {"at":20,"node":"A","kind":"slot","asn":35,"expect":[{"kind":"cell-opportunity","direction":"tx","slot":3,"channel":5}]},
+        {"at":20,"node":"B","kind":"slot","asn":35,"expect":[{"kind":"cell-opportunity","direction":"rx","slot":3,"channel":5}]},
+        {"at":21,"node":"B","kind":"slot","asn":36,"expect":[]}
+      ],
+      "final": {"A":{"generation":0,"sequence":2,"pending":false,"cells":[{"direction":"tx","slot":3,"channel":2},{"direction":"tx","slot":8,"channel":1}]},"B":{"generation":0,"sequence":2,"pending":false,"cells":[{"direction":"rx","slot":3,"channel":2},{"direction":"rx","slot":8,"channel":1}]}}
+    },
+    {
+      "name": "lost confirmation strands a one-sided cell",
+      "nodes": {"A":{"role":"tx","peer":"B"},"B":{"role":"rx","peer":"A","candidates":[[8,1],[3,2]]}},
+      "events": [
+        {"at":0,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,0,0,0,0]},{"kind":"timer","at":10,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[216,0,0,0,0],"expect":[{"kind":"send","to":"A","frame":[217,0,0,3,2]},{"kind":"timer","at":11,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":[217,0,0,3,2],"expect":[{"kind":"send","to":"B","frame":[218,0,0,3,2]},{"kind":"installed","direction":"tx","cell":[3,2]}]},
+        {"at":11,"node":"B","kind":"timer","generation":0,"sequence":0,"expect":[{"kind":"timeout"}]}
+      ],
+      "final": {"A":{"generation":0,"sequence":1,"pending":false,"cells":[{"direction":"tx","slot":3,"channel":2}]},"B":{"generation":0,"sequence":1,"pending":false,"cells":[]}}
+    },
+    {
+      "name": "paired repair rejects old messages and permits rebuild",
+      "nodes": {"A":{"role":"tx","peer":"B"},"B":{"role":"rx","peer":"A","candidates":[[8,1],[3,2]]}},
+      "events": [
+        {"at":0,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,0,0,0,0]},{"kind":"timer","at":10,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[216,0,0,0,0],"expect":[{"kind":"send","to":"A","frame":[217,0,0,3,2]},{"kind":"timer","at":11,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":[217,0,0,3,2],"expect":[{"kind":"send","to":"B","frame":[218,0,0,3,2]},{"kind":"installed","direction":"tx","cell":[3,2]}]},
+        {"at":11,"node":"B","kind":"timer","generation":0,"sequence":0,"expect":[{"kind":"timeout"}]},
+        {"at":12,"node":"A","kind":"maintenance","generation":1,"expect":[]},
+        {"at":12,"node":"B","kind":"maintenance","generation":1,"expect":[]},
+        {"at":13,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,1,0,0,0]},{"kind":"timer","at":23,"event":{"kind":"timer","generation":1,"sequence":0}}]},
+        {"at":14,"node":"A","kind":"receive","from":"B","frame":[217,0,0,3,2],"expect":[]},
+        {"at":14,"node":"B","kind":"receive","from":"A","frame":[216,1,0,0,0],"expect":[{"kind":"send","to":"A","frame":[217,1,0,3,2]},{"kind":"timer","at":24,"event":{"kind":"timer","generation":1,"sequence":0}}]},
+        {"at":15,"node":"A","kind":"receive","from":"B","frame":[217,1,0,3,2],"expect":[{"kind":"send","to":"B","frame":[218,1,0,3,2]},{"kind":"installed","direction":"tx","cell":[3,2]}]},
+        {"at":16,"node":"B","kind":"receive","from":"A","frame":[218,1,0,3,2],"expect":[{"kind":"installed","direction":"rx","cell":[3,2]}]}
+      ],
+      "final": {"A":{"generation":1,"sequence":1,"pending":false,"cells":[{"direction":"tx","slot":3,"channel":2}]},"B":{"generation":1,"sequence":1,"pending":false,"cells":[{"direction":"rx","slot":3,"channel":2}]}}
+    },
+    {
+      "name": "confirm with other cells and foreign response fail",
+      "nodes": {"A":{"role":"tx","peer":"B"},"B":{"role":"rx","peer":"A","candidates":[[8,1],[3,2]]}},
+      "events": [
+        {"at":0,"node":"A","kind":"add","expect":[{"kind":"send","to":"B","frame":[216,0,0,0,0]},{"kind":"timer","at":10,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[216,0,0,0,0],"expect":[{"kind":"send","to":"A","frame":[217,0,0,3,2]},{"kind":"timer","at":11,"event":{"kind":"timer","generation":0,"sequence":0}}]},
+        {"at":2,"node":"A","kind":"receive","from":"C","frame":[217,0,0,3,2],"expect":[]},
+        {"at":3,"node":"B","kind":"receive","from":"A","frame":[218,0,0,4,2],"expect":[]},
+        {"at":10,"node":"A","kind":"timer","generation":0,"sequence":0,"expect":[{"kind":"timeout"}]},
+        {"at":11,"node":"B","kind":"timer","generation":0,"sequence":0,"expect":[{"kind":"timeout"}]}
+      ],
+      "final": {"A":{"generation":0,"sequence":1,"pending":false,"cells":[]},"B":{"generation":0,"sequence":1,"pending":false,"cells":[]}}
+    }
+  ]
+}

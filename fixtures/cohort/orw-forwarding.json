@@ -1,0 +1,47 @@
+{
+  "version": 1, "protocol": "orw-forwarding", "cases": [
+    {
+      "name": "better awake relay overheard and suppression observed",
+      "nodes": {"A":{"rank":9,"awake":true},"B":{"rank":4,"delay":1,"awake":true},"C":{"rank":6,"delay":4,"awake":true},"D":{"rank":0,"awake":true}},
+      "events": [
+        {"at":0,"node":"A","kind":"originate","seq":7,"expect":[{"kind":"broadcast","frame":[210,65,7,0,9,0]}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[{"kind":"timer","at":2,"event":{"kind":"timer","origin":"A","seq":7,"due":2}}]},
+        {"at":1,"node":"C","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[{"kind":"timer","at":5,"event":{"kind":"timer","origin":"A","seq":7,"due":5}}]},
+        {"at":2,"node":"B","kind":"timer","origin":"A","seq":7,"due":2,"expect":[{"kind":"broadcast","frame":[210,65,7,0,4,0]}]},
+        {"at":3,"node":"C","kind":"receive","from":"B","frame":[210,65,7,0,4,0],"expect":[{"kind":"suppressed","origin":"A","seq":7}]},
+        {"at":4,"node":"D","kind":"receive","from":"B","frame":[210,65,7,0,4,0],"expect":[{"kind":"delivered","origin":"A","seq":7}]},
+        {"at":5,"node":"C","kind":"timer","origin":"A","seq":7,"due":5,"expect":[]}
+      ],
+      "final": {"A":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"B":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"C":{"sent":0,"delivered":0,"suppressed":1,"pending":null},"D":{"sent":0,"delivered":1,"suppressed":0,"pending":null}}
+    },
+    {
+      "name": "missed overhearing permits two forwards but one delivery",
+      "nodes": {"A":{"rank":9,"awake":true},"B":{"rank":4,"delay":1,"awake":true},"C":{"rank":6,"delay":4,"awake":true},"D":{"rank":0,"awake":true}},
+      "events": [
+        {"at":0,"node":"A","kind":"originate","seq":7,"expect":[{"kind":"broadcast","frame":[210,65,7,0,9,0]}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[{"kind":"timer","at":2,"event":{"kind":"timer","origin":"A","seq":7,"due":2}}]},
+        {"at":1,"node":"C","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[{"kind":"timer","at":5,"event":{"kind":"timer","origin":"A","seq":7,"due":5}}]},
+        {"at":2,"node":"B","kind":"timer","origin":"A","seq":7,"due":2,"expect":[{"kind":"broadcast","frame":[210,65,7,0,4,0]}]},
+        {"at":3,"node":"D","kind":"receive","from":"B","frame":[210,65,7,0,4,0],"expect":[{"kind":"delivered","origin":"A","seq":7}]},
+        {"at":5,"node":"C","kind":"timer","origin":"A","seq":7,"due":5,"expect":[{"kind":"broadcast","frame":[210,65,7,0,6,0]}]},
+        {"at":6,"node":"D","kind":"receive","from":"C","frame":[210,65,7,0,6,0],"expect":[]}
+      ],
+      "final": {"A":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"B":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"C":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"D":{"sent":0,"delivered":1,"suppressed":0,"pending":null}}
+    },
+    {
+      "name": "sleep, rank equality, and malformed packet prevent admission",
+      "nodes": {"A":{"rank":9,"awake":true},"B":{"rank":4,"delay":1,"awake":false},"C":{"rank":6,"delay":4,"awake":true},"D":{"rank":0,"awake":true}},
+      "events": [
+        {"at":0,"node":"A","kind":"originate","seq":7,"expect":[{"kind":"broadcast","frame":[210,65,7,0,9,0]}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[]},
+        {"at":2,"node":"B","kind":"wake","awake":true,"expect":[]},
+        {"at":3,"node":"B","kind":"receive","from":"A","frame":[210,65,7,0,4,0],"expect":[]},
+        {"at":4,"node":"B","kind":"receive","from":"A","frame":[210,65,7],"expect":[]},
+        {"at":5,"node":"B","kind":"receive","from":"A","frame":[210,65,7,0,9,0],"expect":[{"kind":"timer","at":6,"event":{"kind":"timer","origin":"A","seq":7,"due":6}}]},
+        {"at":5,"node":"B","kind":"timer","origin":"A","seq":7,"due":6,"expect":[]},
+        {"at":6,"node":"B","kind":"timer","origin":"A","seq":7,"due":6,"expect":[{"kind":"broadcast","frame":[210,65,7,0,4,0]}]}
+      ],
+      "final": {"A":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"B":{"sent":1,"delivered":0,"suppressed":0,"pending":null},"C":{"sent":0,"delivered":0,"suppressed":0,"pending":null},"D":{"sent":0,"delivered":0,"suppressed":0,"pending":null}}
+    }
+  ]
+}

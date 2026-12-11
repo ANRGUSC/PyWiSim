@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "protocol": "coap-confirmable",
+  "cases": [
+    {
+      "name": "lost ACK repeats receipt but not effect",
+      "nodes": {"A":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2},"B":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2},"C":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2}},
+      "events": [
+        {"at":0,"node":"A","kind":"request","peer":"B","mid":7,"value":23,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":23}},{"kind":"timer","at":10,"event":{"kind":"timer","token":1}}]},
+        {"at":1,"node":"A","kind":"request","peer":"B","mid":8,"value":24,"expect":[{"kind":"busy","mid":8}]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":7,"value":23},"expect":[{"kind":"effect","from":"A","mid":7,"value":23},{"kind":"send","to":"A","frame":{"type":"ack","mid":7}}]},
+        {"at":2,"node":"A","kind":"receive","from":"C","frame":{"type":"ack","mid":7},"expect":[]},
+        {"at":3,"node":"A","kind":"timer","token":1,"expect":[]},
+        {"at":10,"node":"A","kind":"timer","token":1,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":23}},{"kind":"timer","at":30,"event":{"kind":"timer","token":2}}]},
+        {"at":11,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":7,"value":23},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","mid":7}}]},
+        {"at":12,"node":"A","kind":"receive","from":"B","frame":{"type":"ack","mid":7},"expect":[{"kind":"completed","mid":7,"attempts":2}]},
+        {"at":30,"node":"A","kind":"timer","token":2,"expect":[]}
+      ],
+      "final": {"A":{"pending":null,"effects":0,"completed":1,"failed":0,"cached":0},"B":{"pending":null,"effects":1,"completed":0,"failed":0,"cached":1},"C":{"pending":null,"effects":0,"completed":0,"failed":0,"cached":0}}
+    },
+    {
+      "name": "retry bound and distinct message-ID reuse boundary",
+      "nodes": {"A":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2},"B":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2},"C":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":2}},
+      "events": [
+        {"at":0,"node":"A","kind":"request","peer":"B","mid":7,"value":50,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":50}},{"kind":"timer","at":10,"event":{"kind":"timer","token":1}}]},
+        {"at":0,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":7,"value":50},"expect":[{"kind":"effect","from":"A","mid":7,"value":50},{"kind":"send","to":"A","frame":{"type":"ack","mid":7}}]},
+        {"at":10,"node":"A","kind":"timer","token":1,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":50}},{"kind":"timer","at":30,"event":{"kind":"timer","token":2}}]},
+        {"at":10,"node":"A","kind":"timer","token":1,"expect":[]},
+        {"at":30,"node":"A","kind":"timer","token":2,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":50}},{"kind":"timer","at":70,"event":{"kind":"timer","token":3}}]},
+        {"at":70,"node":"A","kind":"timer","token":3,"expect":[{"kind":"failed","mid":7}]},
+        {"at":79,"node":"A","kind":"request","peer":"B","mid":7,"value":51,"expect":[{"kind":"busy","mid":7}]},
+        {"at":79,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":7,"value":50},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","mid":7}}]},
+        {"at":80,"node":"A","kind":"request","peer":"B","mid":7,"value":51,"expect":[{"kind":"send","to":"B","frame":{"type":"con","mid":7,"value":51}},{"kind":"timer","at":90,"event":{"kind":"timer","token":4}}]},
+        {"at":80,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":7,"value":51},"expect":[{"kind":"effect","from":"A","mid":7,"value":51},{"kind":"send","to":"A","frame":{"type":"ack","mid":7}}]},
+        {"at":81,"node":"A","kind":"receive","from":"B","frame":{"type":"ack","mid":7},"expect":[{"kind":"completed","mid":7,"attempts":1}]}
+      ],
+      "final": {"A":{"pending":null,"effects":0,"completed":1,"failed":1,"cached":0},"B":{"pending":null,"effects":2,"completed":0,"failed":0,"cached":1}}
+    },
+    {
+      "name": "cache capacity refuses new effect without evicting live IDs",
+      "nodes": {"B":{"initial_timeout_ms":10,"max_retries":2,"lifetime_ms":80,"capacity":1}},
+      "events": [
+        {"at":0,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":65536,"value":0},"expect":[]},
+        {"at":1,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":8,"value":4},"expect":[{"kind":"effect","from":"A","mid":8,"value":4},{"kind":"send","to":"A","frame":{"type":"ack","mid":8}}]},
+        {"at":2,"node":"B","kind":"receive","from":"C","frame":{"type":"con","mid":8,"value":9},"expect":[]},
+        {"at":79,"node":"B","kind":"receive","from":"A","frame":{"type":"con","mid":8,"value":4},"expect":[{"kind":"send","to":"A","frame":{"type":"ack","mid":8}}]},
+        {"at":81,"node":"B","kind":"receive","from":"C","frame":{"type":"con","mid":8,"value":9},"expect":[{"kind":"effect","from":"C","mid":8,"value":9},{"kind":"send","to":"C","frame":{"type":"ack","mid":8}}]}
+      ],
+      "final": {"B":{"pending":null,"effects":2,"completed":0,"failed":0,"cached":1}}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name: Cohort conformance
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m examples.cohort.replay
+      - run: python -B -m examples.cohort.verify_transfer_and_ring
+      - name: Run the original examples
+        run: |
+          for file in examples/*.py; do
+            module=${file%.py}
+            python -B -m "${module//\//.}" > /dev/null
+          done

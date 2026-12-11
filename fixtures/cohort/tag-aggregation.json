@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "protocol": "tag-aggregation",
+  "cases": [
+    {
+      "name": "four samples, duplicate report and one complete result",
+      "nodes": {"A":{"children":{"B":2,"C":1}},"B":{"parent":"A","children":{"D":1}},"C":{"parent":"A"},"D":{"parent":"B"}},
+      "events": [
+        {"at":0,"node":"A","kind":"open","epoch":7,"sample":3,"expect":[]},
+        {"at":0,"node":"B","kind":"open","epoch":7,"sample":-2,"expect":[]},
+        {"at":0,"node":"C","kind":"open","epoch":7,"sample":4,"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":7,"sum":4,"count":1}}]},
+        {"at":0,"node":"D","kind":"open","epoch":7,"sample":5,"expect":[{"kind":"send","to":"B","frame":{"type":"aggregate","epoch":7,"sum":5,"count":1}}]},
+        {"at":1,"node":"B","kind":"receive","from":"D","frame":{"type":"aggregate","epoch":7,"sum":5,"count":1},"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":7,"sum":3,"count":2}}]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":7,"sum":3,"count":2},"expect":[]},
+        {"at":3,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":7,"sum":3,"count":2},"expect":[]},
+        {"at":3,"node":"A","kind":"receive","from":"X","frame":{"type":"aggregate","epoch":7,"sum":1,"count":1},"expect":[]},
+        {"at":4,"node":"A","kind":"receive","from":"C","frame":{"type":"aggregate","epoch":7,"sum":4,"count":1},"expect":[{"kind":"result","epoch":7,"sum":10,"count":4}]},
+        {"at":5,"node":"A","kind":"receive","from":"C","frame":{"type":"aggregate","epoch":7,"sum":4,"count":1},"expect":[]},
+        {"at":6,"node":"A","kind":"close","epoch":7,"expect":[]}
+      ],
+      "final": {"A":{"epoch":7,"status":"complete","result":{"sum":10,"count":4},"missing":[]},"B":{"epoch":7,"status":"complete","result":{"sum":3,"count":2},"missing":[]},"C":{"epoch":7,"status":"complete","result":{"sum":4,"count":1},"missing":[]},"D":{"epoch":7,"status":"complete","result":{"sum":5,"count":1},"missing":[]}}
+    },
+    {
+      "name": "old epoch and wrong count cannot fill a missing child's slot",
+      "nodes": {"A":{"children":{"B":2,"C":1}},"B":{"parent":"A","children":{"D":1}},"C":{"parent":"A"},"D":{"parent":"B"}},
+      "events": [
+        {"at":0,"node":"A","kind":"open","epoch":7,"sample":8,"expect":[]},
+        {"at":0,"node":"B","kind":"open","epoch":7,"sample":4,"expect":[]},
+        {"at":0,"node":"C","kind":"open","epoch":7,"sample":3,"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":7,"sum":3,"count":1}}]},
+        {"at":0,"node":"D","kind":"open","epoch":7,"sample":2,"expect":[{"kind":"send","to":"B","frame":{"type":"aggregate","epoch":7,"sum":2,"count":1}}]},
+        {"at":1,"node":"A","kind":"receive","from":"C","frame":{"type":"aggregate","epoch":7,"sum":3,"count":1},"expect":[]},
+        {"at":2,"node":"B","kind":"receive","from":"D","frame":{"type":"aggregate","epoch":7,"sum":2,"count":1},"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":7,"sum":6,"count":2}}]},
+        {"at":3,"node":"A","kind":"open","epoch":8,"sample":1,"expect":[{"kind":"incomplete","epoch":7,"missing":["B"]}]},
+        {"at":3,"node":"C","kind":"open","epoch":8,"sample":-3,"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":8,"sum":-3,"count":1}}]},
+        {"at":4,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":7,"sum":6,"count":2},"expect":[]},
+        {"at":4,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":8,"sum":6,"count":1},"expect":[]},
+        {"at":5,"node":"A","kind":"receive","from":"C","frame":{"type":"aggregate","epoch":8,"sum":-3,"count":1},"expect":[]},
+        {"at":6,"node":"A","kind":"close","epoch":8,"expect":[{"kind":"incomplete","epoch":8,"missing":["B"]}]},
+        {"at":7,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":8,"sum":9,"count":2},"expect":[]},
+        {"at":8,"node":"A","kind":"open","epoch":8,"sample":4,"expect":[]}
+      ],
+      "final": {"A":{"epoch":8,"status":"incomplete","result":null,"missing":["B"]},"B":{"epoch":7,"status":"complete","result":{"sum":6,"count":2},"missing":[]},"C":{"epoch":8,"status":"complete","result":{"sum":-3,"count":1},"missing":[]}}
+    },
+    {
+      "name": "largest epoch has no rollover and uses bounded signed samples",
+      "nodes": {"A":{"children":{"B":1}},"B":{"parent":"A"}},
+      "events": [
+        {"at":0,"node":"A","kind":"open","epoch":4294967295,"sample":-32768,"expect":[]},
+        {"at":0,"node":"B","kind":"open","epoch":4294967295,"sample":-32768,"expect":[{"kind":"send","to":"A","frame":{"type":"aggregate","epoch":4294967295,"sum":-32768,"count":1}}]},
+        {"at":1,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":4294967295,"sum":-32769,"count":1},"expect":[]},
+        {"at":2,"node":"A","kind":"receive","from":"B","frame":{"type":"aggregate","epoch":4294967295,"sum":-32768,"count":1},"expect":[{"kind":"result","epoch":4294967295,"sum":-65536,"count":2}]},
+        {"at":3,"node":"A","kind":"open","epoch":0,"sample":5,"expect":[]}
+      ],
+      "final": {"A":{"epoch":4294967295,"status":"complete","result":{"sum":-65536,"count":2},"missing":[]},"B":{"epoch":4294967295,"status":"complete","result":{"sum":-32768,"count":1},"missing":[]}}
+    }
+  ]
+}

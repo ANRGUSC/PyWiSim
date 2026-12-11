@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "protocol": "push-sum",
+  "cases": [
+    {
+      "name": "odd split, duplicate delivery, one share lost",
+      "nodes": {
+        "A": {
+          "peers": [
+            "B"
+          ],
+          "sum": 401,
+          "weight": 257
+        },
+        "B": {
+          "peers": [
+            "A"
+          ],
+          "sum": 100,
+          "weight": 257
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "push",
+          "to": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "share",
+                "transfer": 1,
+                "sum": 200,
+                "weight": 128
+              }
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "share",
+            "transfer": 1,
+            "sum": 200,
+            "weight": 128
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "accepted",
+              "transfer": 1,
+              "sum": 200,
+              "weight": 128,
+              "from": "A"
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "share",
+            "transfer": 1,
+            "sum": 200,
+            "weight": 128
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "push",
+          "to": "A",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "share",
+                "transfer": 1,
+                "sum": 150,
+                "weight": 192
+              }
+            }
+          ]
+        }
+      ],
+      "final": {
+        "A": {
+          "sum": 201,
+          "weight": 129,
+          "sent": 1
+        },
+        "B": {
+          "sum": 150,
+          "weight": 193,
+          "sent": 1
+        }
+      }
+    },
+    {
+      "name": "unit weight and bounded addition",
+      "nodes": {
+        "A": {
+          "peers": [
+            "B"
+          ],
+          "sum": 4,
+          "weight": 1
+        },
+        "B": {
+          "peers": [
+            "A"
+          ],
+          "sum": 2147483647,
+          "weight": 1
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "push",
+          "to": "B",
+          "expect": []
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "share",
+            "transfer": 1,
+            "sum": 1,
+            "weight": 1
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 2,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "share",
+            "transfer": 33,
+            "sum": 0,
+            "weight": 1
+          },
+          "from": "A",
+          "expect": []
+        }
+      ],
+      "final": {
+        "A": {
+          "sum": 4,
+          "weight": 1,
+          "sent": 0
+        },
+        "B": {
+          "sum": 2147483647,
+          "weight": 1,
+          "sent": 0
+        }
+      }
+    }
+  ]
+}

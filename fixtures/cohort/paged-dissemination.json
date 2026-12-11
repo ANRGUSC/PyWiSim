@@ -1,0 +1,576 @@
+{
+  "version": 1,
+  "protocol": "paged-dissemination",
+  "cases": [
+    {
+      "name": "selective repair stages all pages",
+      "nodes": {
+        "A": {
+          "publisher": "A",
+          "version": 2,
+          "pages": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        "B": {
+          "publisher": "A"
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "announce",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "manifest",
+                "version": 2,
+                "lengths": [
+                  2,
+                  1
+                ],
+                "checksums": [
+                  3708,
+                  53651
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "manifest",
+            "version": 2,
+            "lengths": [
+              2,
+              1
+            ],
+            "checksums": [
+              3708,
+              53651
+            ]
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 2,
+          "node": "B",
+          "kind": "timer",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "request",
+                "version": 2,
+                "page": 0,
+                "missing": 3
+              }
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "request",
+            "version": 2,
+            "page": 0,
+            "missing": 3
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "chunk",
+                "version": 2,
+                "page": 0,
+                "index": 0,
+                "byte": 1
+              }
+            },
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "chunk",
+                "version": 2,
+                "page": 0,
+                "index": 1,
+                "byte": 2
+              }
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 1,
+            "byte": 2
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 5,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 1,
+            "byte": 2
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 6,
+          "node": "B",
+          "kind": "timer",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "request",
+                "version": 2,
+                "page": 0,
+                "missing": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "request",
+            "version": 2,
+            "page": 0,
+            "missing": 1
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "chunk",
+                "version": 2,
+                "page": 0,
+                "index": 0,
+                "byte": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 0,
+            "byte": 1
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "page-validated",
+              "version": 2,
+              "page": 0
+            }
+          ]
+        },
+        {
+          "at": 9,
+          "node": "B",
+          "kind": "timer",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "request",
+                "version": 2,
+                "page": 1,
+                "missing": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 10,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "request",
+            "version": 2,
+            "page": 1,
+            "missing": 1
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "chunk",
+                "version": 2,
+                "page": 1,
+                "index": 0,
+                "byte": 3
+              }
+            }
+          ]
+        },
+        {
+          "at": 11,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 1,
+            "index": 0,
+            "byte": 3
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "page-validated",
+              "version": 2,
+              "page": 1
+            },
+            {
+              "kind": "staged",
+              "version": 2,
+              "pages": 2
+            }
+          ]
+        },
+        {
+          "at": 12,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 1,
+            "index": 0,
+            "byte": 3
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 13,
+          "node": "B",
+          "kind": "timer",
+          "expect": []
+        }
+      ],
+      "final": {
+        "A": {
+          "version": 2,
+          "validated": [
+            0,
+            1
+          ],
+          "staged": true
+        },
+        "B": {
+          "version": 2,
+          "validated": [
+            0,
+            1
+          ],
+          "staged": true
+        }
+      }
+    },
+    {
+      "name": "mixed versions, corrupt page, final chunk missing",
+      "nodes": {
+        "A": {
+          "publisher": "A",
+          "version": 2,
+          "pages": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        "B": {
+          "publisher": "A"
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "manifest",
+            "version": 1,
+            "lengths": [
+              2
+            ],
+            "checksums": [
+              1423
+            ]
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 1,
+            "page": 0,
+            "index": 0,
+            "byte": 8
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 2,
+          "node": "A",
+          "kind": "announce",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "manifest",
+                "version": 2,
+                "lengths": [
+                  2,
+                  1
+                ],
+                "checksums": [
+                  3708,
+                  53651
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "manifest",
+            "version": 2,
+            "lengths": [
+              2,
+              1
+            ],
+            "checksums": [
+              3708,
+              53651
+            ]
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 1,
+            "page": 0,
+            "index": 1,
+            "byte": 9
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 5,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 0,
+            "byte": 99
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 6,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 1,
+            "byte": 2
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "page-rejected",
+              "version": 2,
+              "page": 0
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "node": "B",
+          "kind": "timer",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "request",
+                "version": 2,
+                "page": 0,
+                "missing": 3
+              }
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 0,
+            "byte": 1
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 9,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "chunk",
+            "version": 2,
+            "page": 0,
+            "index": 1,
+            "byte": 2
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "page-validated",
+              "version": 2,
+              "page": 0
+            }
+          ]
+        },
+        {
+          "at": 10,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "manifest",
+            "version": 1,
+            "lengths": [
+              2
+            ],
+            "checksums": [
+              1423
+            ]
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 11,
+          "node": "B",
+          "kind": "timer",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "request",
+                "version": 2,
+                "page": 1,
+                "missing": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 12,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "request",
+            "version": 2,
+            "page": 1,
+            "missing": 2
+          },
+          "from": "B",
+          "expect": []
+        }
+      ],
+      "final": {
+        "A": {
+          "version": 2,
+          "validated": [
+            0,
+            1
+          ],
+          "staged": true
+        },
+        "B": {
+          "version": 2,
+          "validated": [
+            0
+          ],
+          "staged": false
+        }
+      }
+    }
+  ]
+}
