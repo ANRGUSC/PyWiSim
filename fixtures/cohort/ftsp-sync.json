@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "protocol": "ftsp-sync",
+  "cases": [
+    {
+      "name": "skew fitted; one relay; holdover expires",
+      "nodes": {
+        "A": {
+          "root": "A"
+        },
+        "B": {
+          "root": "A",
+          "peers": [
+            "A"
+          ],
+          "offset": 5,
+          "ppm": 10000,
+          "holdover": 600
+        }
+      },
+      "events": [
+        {
+          "at": 1000,
+          "node": "A",
+          "kind": "beacon",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "sync",
+                "root": "A",
+                "sequence": 1,
+                "root_tick": 1000
+              }
+            }
+          ]
+        },
+        {
+          "at": 1002,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 1,
+            "root_tick": 1000
+          },
+          "from": "A",
+          "delay": 2,
+          "expect": [
+            {
+              "kind": "sample",
+              "sequence": 1,
+              "local_tick": 1017,
+              "root_tick": 1002
+            }
+          ]
+        },
+        {
+          "at": 1100,
+          "node": "B",
+          "kind": "query",
+          "expect": [
+            {
+              "kind": "clock",
+              "local_tick": 1116,
+              "root_tick": null
+            }
+          ]
+        },
+        {
+          "at": 2000,
+          "node": "A",
+          "kind": "beacon",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "sync",
+                "root": "A",
+                "sequence": 2,
+                "root_tick": 2000
+              }
+            }
+          ]
+        },
+        {
+          "at": 2002,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 2,
+            "root_tick": 2000
+          },
+          "from": "A",
+          "delay": 2,
+          "expect": [
+            {
+              "kind": "sample",
+              "sequence": 2,
+              "local_tick": 2027,
+              "root_tick": 2002
+            }
+          ]
+        },
+        {
+          "at": 2003,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 2,
+            "root_tick": 2000
+          },
+          "from": "A",
+          "delay": 2,
+          "expect": []
+        },
+        {
+          "at": 2502,
+          "node": "B",
+          "kind": "query",
+          "expect": [
+            {
+              "kind": "clock",
+              "local_tick": 2532,
+              "root_tick": 2502
+            }
+          ]
+        },
+        {
+          "at": 2502,
+          "node": "B",
+          "kind": "beacon",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "sync",
+                "root": "A",
+                "sequence": 2,
+                "root_tick": 2502
+              }
+            }
+          ]
+        },
+        {
+          "at": 2503,
+          "node": "B",
+          "kind": "beacon",
+          "expect": []
+        },
+        {
+          "at": 3010,
+          "node": "B",
+          "kind": "query",
+          "expect": [
+            {
+              "kind": "clock",
+              "local_tick": 3045,
+              "root_tick": null
+            }
+          ]
+        }
+      ],
+      "final": {
+        "A": {
+          "sequence": 2,
+          "relayed": 2,
+          "samples": []
+        },
+        "B": {
+          "sequence": 2,
+          "relayed": 2,
+          "samples": [
+            [
+              1017,
+              1002
+            ],
+            [
+              2027,
+              2002
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "near-degenerate, implausible and wrapped samples rejected",
+      "nodes": {
+        "B": {
+          "root": "A",
+          "peers": [
+            "A"
+          ]
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 1,
+            "root_tick": 50
+          },
+          "from": "A",
+          "local_tick": 50,
+          "expect": [
+            {
+              "kind": "sample",
+              "sequence": 1,
+              "local_tick": 50,
+              "root_tick": 50
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 2,
+            "root_tick": 51
+          },
+          "from": "A",
+          "local_tick": 53,
+          "expect": []
+        },
+        {
+          "at": 2,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 3,
+            "root_tick": 100
+          },
+          "from": "A",
+          "local_tick": 60,
+          "expect": []
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 4,
+            "root_tick": 60
+          },
+          "from": "A",
+          "local_tick": 60,
+          "expect": [
+            {
+              "kind": "sample",
+              "sequence": 4,
+              "local_tick": 60,
+              "root_tick": 60
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "sync",
+            "root": "A",
+            "sequence": 5,
+            "root_tick": 61
+          },
+          "from": "A",
+          "local_tick": 1,
+          "expect": []
+        },
+        {
+          "at": 5,
+          "node": "B",
+          "kind": "query",
+          "local_tick": 70,
+          "expect": [
+            {
+              "kind": "clock",
+              "local_tick": 70,
+              "root_tick": 70
+            }
+          ]
+        }
+      ],
+      "final": {
+        "B": {
+          "sequence": 4,
+          "relayed": 0,
+          "samples": [
+            [
+              50,
+              50
+            ],
+            [
+              60,
+              60
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

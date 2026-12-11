@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "protocol": "distributed-snapshot",
+  "cases": [
+    {
+      "name": "crossing-data FIFO",
+      "nodes": {
+        "A": {
+          "incoming": [
+            "B"
+          ],
+          "outgoing": [
+            "B"
+          ],
+          "snapshot": 7,
+          "fifo": true
+        },
+        "B": {
+          "incoming": [
+            "A"
+          ],
+          "outgoing": [
+            "A"
+          ],
+          "snapshot": 7,
+          "fifo": true
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "send-data",
+          "to": "B",
+          "value": 77,
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "data",
+                "sequence": 1,
+                "value": 77
+              }
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "start",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "marker",
+                "sequence": 1,
+                "snapshot": 7
+              }
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 1,
+            "snapshot": 7
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "marker",
+                "sequence": 2,
+                "snapshot": 7
+              }
+            },
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 1,
+                "received": 0
+              },
+              "channels": {
+                "B": []
+              }
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "data",
+            "sequence": 1,
+            "value": 77
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 2,
+            "snapshot": 7
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 0,
+                "received": 0
+              },
+              "channels": {
+                "A": [
+                  77
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "final": {
+        "A": {
+          "status": "complete",
+          "local": {
+            "sent": 1,
+            "received": 0
+          },
+          "channels": {
+            "B": []
+          },
+          "closed": [
+            "B"
+          ],
+          "sent": 1,
+          "received": 0
+        },
+        "B": {
+          "status": "complete",
+          "local": {
+            "sent": 0,
+            "received": 0
+          },
+          "channels": {
+            "A": [
+              77
+            ]
+          },
+          "closed": [
+            "A"
+          ],
+          "sent": 0,
+          "received": 1
+        }
+      }
+    },
+    {
+      "name": "FIFO repairs marker overtaking",
+      "nodes": {
+        "A": {
+          "incoming": [
+            "B"
+          ],
+          "outgoing": [
+            "B"
+          ],
+          "snapshot": 7,
+          "fifo": true
+        },
+        "B": {
+          "incoming": [
+            "A"
+          ],
+          "outgoing": [
+            "A"
+          ],
+          "snapshot": 7,
+          "fifo": true
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "send-data",
+          "to": "B",
+          "value": 77,
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "data",
+                "sequence": 1,
+                "value": 77
+              }
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "start",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "marker",
+                "sequence": 1,
+                "snapshot": 7
+              }
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 1,
+            "snapshot": 7
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "marker",
+                "sequence": 2,
+                "snapshot": 7
+              }
+            },
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 1,
+                "received": 0
+              },
+              "channels": {
+                "B": []
+              }
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 2,
+            "snapshot": 7
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "data",
+            "sequence": 1,
+            "value": 77
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 0,
+                "received": 0
+              },
+              "channels": {
+                "A": [
+                  77
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "data",
+            "sequence": 1,
+            "value": 77
+          },
+          "from": "A",
+          "expect": []
+        }
+      ],
+      "final": {
+        "A": {
+          "status": "complete",
+          "local": {
+            "sent": 1,
+            "received": 0
+          },
+          "channels": {
+            "B": []
+          },
+          "closed": [
+            "B"
+          ],
+          "sent": 1,
+          "received": 0
+        },
+        "B": {
+          "status": "complete",
+          "local": {
+            "sent": 0,
+            "received": 0
+          },
+          "channels": {
+            "A": [
+              77
+            ]
+          },
+          "closed": [
+            "A"
+          ],
+          "sent": 0,
+          "received": 1
+        }
+      }
+    },
+    {
+      "name": "unordered marker misses crossing data",
+      "nodes": {
+        "A": {
+          "incoming": [
+            "B"
+          ],
+          "outgoing": [
+            "B"
+          ],
+          "snapshot": 7,
+          "fifo": false
+        },
+        "B": {
+          "incoming": [
+            "A"
+          ],
+          "outgoing": [
+            "A"
+          ],
+          "snapshot": 7,
+          "fifo": false
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "send-data",
+          "to": "B",
+          "value": 77,
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "data",
+                "sequence": 1,
+                "value": 77
+              }
+            }
+          ]
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "start",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "A",
+              "frame": {
+                "type": "marker",
+                "sequence": 1,
+                "snapshot": 7
+              }
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 1,
+            "snapshot": 7
+          },
+          "from": "B",
+          "expect": [
+            {
+              "kind": "send",
+              "to": "B",
+              "frame": {
+                "type": "marker",
+                "sequence": 2,
+                "snapshot": 7
+              }
+            },
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 1,
+                "received": 0
+              },
+              "channels": {
+                "B": []
+              }
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "marker",
+            "sequence": 2,
+            "snapshot": 7
+          },
+          "from": "A",
+          "expect": [
+            {
+              "kind": "snapshot",
+              "snapshot": 7,
+              "local": {
+                "sent": 0,
+                "received": 0
+              },
+              "channels": {
+                "A": []
+              }
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "data",
+            "sequence": 1,
+            "value": 77
+          },
+          "from": "A",
+          "expect": []
+        }
+      ],
+      "final": {
+        "A": {
+          "status": "complete",
+          "local": {
+            "sent": 1,
+            "received": 0
+          },
+          "channels": {
+            "B": []
+          },
+          "closed": [
+            "B"
+          ],
+          "sent": 1,
+          "received": 0
+        },
+        "B": {
+          "status": "complete",
+          "local": {
+            "sent": 0,
+            "received": 0
+          },
+          "channels": {
+            "A": []
+          },
+          "closed": [
+            "A"
+          ],
+          "sent": 0,
+          "received": 1
+        }
+      }
+    }
+  ]
+}

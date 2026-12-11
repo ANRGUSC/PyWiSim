@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "protocol": "stabilizing-ring",
+  "cases": [
+    {
+      "name": "two enabled nodes reach legitimacy; closure through wrap",
+      "nodes": {
+        "A": {
+          "predecessor": "C",
+          "bottom": true,
+          "size": 3,
+          "modulus": 3,
+          "value": 0,
+          "mode": "atomic"
+        },
+        "B": {
+          "predecessor": "A",
+          "bottom": false,
+          "size": 3,
+          "modulus": 3,
+          "value": 1,
+          "mode": "atomic"
+        },
+        "C": {
+          "predecessor": "B",
+          "bottom": false,
+          "size": 3,
+          "modulus": 3,
+          "value": 2,
+          "mode": "atomic"
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "A",
+          "kind": "activate",
+          "read": 2,
+          "expect": []
+        },
+        {
+          "at": 1,
+          "node": "B",
+          "kind": "activate",
+          "read": 0,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 0,
+              "after": 0
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "C",
+          "kind": "activate",
+          "read": 0,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 2,
+              "read": 0,
+              "after": 0
+            }
+          ]
+        },
+        {
+          "at": 3,
+          "node": "A",
+          "kind": "activate",
+          "read": 0,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 0,
+              "read": 0,
+              "after": 1
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "activate",
+          "read": 1,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 0,
+              "read": 1,
+              "after": 1
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "node": "C",
+          "kind": "activate",
+          "read": 1,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 0,
+              "read": 1,
+              "after": 1
+            }
+          ]
+        },
+        {
+          "at": 6,
+          "node": "A",
+          "kind": "activate",
+          "read": 1,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 1,
+              "after": 2
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "node": "B",
+          "kind": "activate",
+          "read": 2,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 2,
+              "after": 2
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "node": "C",
+          "kind": "activate",
+          "read": 2,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 2,
+              "after": 2
+            }
+          ]
+        },
+        {
+          "at": 9,
+          "node": "A",
+          "kind": "activate",
+          "read": 2,
+          "expect": [
+            {
+              "kind": "move",
+              "before": 2,
+              "read": 2,
+              "after": 0
+            }
+          ]
+        }
+      ],
+      "final": {
+        "A": {
+          "value": 0,
+          "moves": 3,
+          "cached_value": null
+        },
+        "B": {
+          "value": 2,
+          "moves": 3,
+          "cached_value": null
+        },
+        "C": {
+          "value": 2,
+          "moves": 3,
+          "cached_value": null
+        }
+      }
+    },
+    {
+      "name": "cached predecessor delays an enabled move",
+      "nodes": {
+        "A": {
+          "predecessor": "C",
+          "bottom": true,
+          "size": 3,
+          "modulus": 3,
+          "value": 1,
+          "mode": "cached"
+        },
+        "B": {
+          "predecessor": "A",
+          "bottom": false,
+          "size": 3,
+          "modulus": 3,
+          "value": 0,
+          "mode": "cached"
+        },
+        "C": {
+          "predecessor": "B",
+          "bottom": false,
+          "size": 3,
+          "modulus": 3,
+          "value": 0,
+          "mode": "cached"
+        }
+      },
+      "events": [
+        {
+          "at": 0,
+          "node": "B",
+          "kind": "activate",
+          "expect": []
+        },
+        {
+          "at": 1,
+          "node": "A",
+          "kind": "advertise",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "register",
+                "sequence": 1,
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 2,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "register",
+            "sequence": 1,
+            "value": 1
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 3,
+          "node": "B",
+          "kind": "activate",
+          "expect": [
+            {
+              "kind": "move",
+              "before": 0,
+              "read": 1,
+              "after": 1
+            }
+          ]
+        },
+        {
+          "at": 4,
+          "node": "B",
+          "kind": "advertise",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "register",
+                "sequence": 1,
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 5,
+          "node": "C",
+          "kind": "receive",
+          "frame": {
+            "type": "register",
+            "sequence": 1,
+            "value": 1
+          },
+          "from": "B",
+          "expect": []
+        },
+        {
+          "at": 6,
+          "node": "C",
+          "kind": "activate",
+          "expect": [
+            {
+              "kind": "move",
+              "before": 0,
+              "read": 1,
+              "after": 1
+            }
+          ]
+        },
+        {
+          "at": 7,
+          "node": "C",
+          "kind": "advertise",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "register",
+                "sequence": 1,
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "node": "A",
+          "kind": "receive",
+          "frame": {
+            "type": "register",
+            "sequence": 1,
+            "value": 1
+          },
+          "from": "C",
+          "expect": []
+        },
+        {
+          "at": 9,
+          "node": "A",
+          "kind": "activate",
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 1,
+              "after": 2
+            }
+          ]
+        },
+        {
+          "at": 10,
+          "node": "A",
+          "kind": "advertise",
+          "expect": [
+            {
+              "kind": "broadcast",
+              "frame": {
+                "type": "register",
+                "sequence": 2,
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "at": 11,
+          "node": "B",
+          "kind": "activate",
+          "expect": []
+        },
+        {
+          "at": 12,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "register",
+            "sequence": 2,
+            "value": 2
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 13,
+          "node": "B",
+          "kind": "receive",
+          "frame": {
+            "type": "register",
+            "sequence": 1,
+            "value": 1
+          },
+          "from": "A",
+          "expect": []
+        },
+        {
+          "at": 14,
+          "node": "B",
+          "kind": "activate",
+          "expect": [
+            {
+              "kind": "move",
+              "before": 1,
+              "read": 2,
+              "after": 2
+            }
+          ]
+        }
+      ],
+      "final": {
+        "A": {
+          "value": 2,
+          "moves": 1,
+          "cached_value": 1
+        },
+        "B": {
+          "value": 2,
+          "moves": 2,
+          "cached_value": 2
+        },
+        "C": {
+          "value": 1,
+          "moves": 1,
+          "cached_value": 1
+        }
+      }
+    }
+  ]
+}
