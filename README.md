@@ -214,7 +214,7 @@ All 8 nodes eventually receive the file, with the propagation time depending on 
 
 ### `EventLoop`
 - `schedule(delay, fn, *args)` — schedule `fn(*args)` after `delay` time units
-- `run(until=100)` — run the simulation until time `until`
+- `run(until=100)` — process all events at or before the absolute time `until`, in insertion order for ties. Later events stay queued for the next call. The clock remains at the time of the last processed event.
 - `time` — current simulation time
 
 ### `Node`

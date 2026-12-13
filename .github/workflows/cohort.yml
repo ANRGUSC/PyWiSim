@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -B -m unittest discover -s tests -v
       - run: python -B -m examples.cohort.replay
       - run: python -B -m examples.cohort.verify_transfer_and_ring
       - name: Run the original examples

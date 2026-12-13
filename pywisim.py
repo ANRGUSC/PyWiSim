@@ -9,7 +9,7 @@ class EventLoop:
     def schedule(self, delay, fn, *a):
         self._seq += 1; heapq.heappush(self._q, (self.time + max(0, delay), self._seq, fn, a))
     def run(self, until=100):
-        while self._q and self.time <= until:
+        while self._q and self._q[0][0] <= until:
             t, _, fn, a = heapq.heappop(self._q); self.time = t; fn(*a)
 
 class Node:
