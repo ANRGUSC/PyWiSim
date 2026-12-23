@@ -242,7 +242,7 @@ All 8 nodes eventually receive the file, with the propagation time depending on 
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE)
+[BSD 3-Clause License](LICENSE)
 
 ## Author
 
